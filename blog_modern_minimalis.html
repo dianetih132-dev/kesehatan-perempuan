@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NusantaraLog — Blog Teknologi & Gaya Hidup</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+                    <i data-lucide="feather" class="w-5 h-5"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tight">Nusantara<span class="text-indigo-600 dark:text-indigo-400">Log</span></span>
+            </a>
+
+            <!-- Navigation & Actions -->
+            <div class="flex items-center gap-3">
+                <button onclick="openCreateModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-all shadow-sm hover:shadow-md active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tulis Artikel</span>
+                </button>
+                <button onclick="toggleDarkMode()" aria-label="Ganti Tema" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                    <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <!-- Hero Section -->
+        <section class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-4 border border-indigo-100 dark:border-indigo-900/50">
+                ✨ Ruang Berbagi Ide & Cerita
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight mb-4">
+                Jelajahi Wawasan Baru Setiap Hari
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-8">
+                Kumpulan artikel pilihan seputar teknologi, desain, produktivitas, dan perjalanan dari para penulis kreatif.
+            </p>
+
+            <!-- Search Bar -->
+            <div class="relative max-w-xl mx-auto">
+                <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    oninput="filterPosts()"
+                    placeholder="Cari artikel berdasarkan judul atau topik..." 
+                    class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 shadow-sm transition-all"
+                >
+            </div>
+        </section>
+
+        <!-- Category Filters & Mobile Write Button -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
+                <!-- Buttons rendered by JS -->
+            </div>
+            <button onclick="openCreateModal()" class="sm:hidden inline-flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-indigo-600 text-white text-sm font-medium shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Tulis Artikel Baru</span>
+            </button>
+        </div>
+
+        <!-- Blog Posts Grid -->
+        <section id="postsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <!-- Cards rendered by JS -->
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-20">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-400">
+                <i data-lucide="file-search" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-1">Artikel tidak ditemukan</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm">Coba gunakan kata kunci pencarian atau kategori lain.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 mt-20 py-10 bg-white dark:bg-slate-950">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <i data-lucide="feather" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                <span class="font-semibold text-slate-800 dark:text-slate-200">NusantaraLog</span>
+                <span>&copy; 2026</span>
+            </div>
+            <p>Dibuat dengan penuh perhatian untuk pengalaman membaca terbaik.</p>
+        </div>
+    </footer>
+
+    <!-- Modal: Baca Artikel -->
+    <div id="readModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-800 relative animate-fadeIn">
+            <button onclick="closeReadModal()" class="sticky top-4 float-right mr-4 z-10 p-2 rounded-full bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-md transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="readModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Tulis Artikel Baru -->
+    <div id="createModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Tulis Artikel Baru</h2>
+                <button onclick="closeCreateModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="createForm" onsubmit="handleCreatePost(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Artikel</label>
+                    <input type="text" id="newTitle" required placeholder="Contoh: Masa Depan Kecerdasan Buatan" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Kategori</label>
+                        <select id="newCategory" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white">
+                            <option value="Teknologi">Teknologi</option>
+                            <option value="Desain">Desain</option>
+                            <option value="Produktivitas">Produktivitas</option>
+                            <option value="Perjalanan">Perjalanan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nama Penulis</label>
+                        <input type="text" id="newAuthor" required placeholder="Nama Anda" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Isi Artikel</label>
+                    <textarea id="newContent" required rows="5" placeholder="Tuliskan cerita atau pemikiran Anda di sini..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeCreateModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-sm transition-colors">Terbitkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl text-sm font-medium">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastMessage">Berhasil!</span>
+    </div>
+
+    <script>
+        // Data Awal Artikel Blog
+        const initialPosts = [
+            {
+                id: 1,
+                title: "Mengenal Tren Pengembangan Web Modern di Tahun 2026",
+                excerpt: "Dari performa tinggi hingga integrasi kecerdasan buatan langsung di browser, berikut adalah teknologi yang sedang membentuk wajah internet.",
+                content: "Perkembangan dunia web melaju sangat cepat dalam beberapa tahun terakhir. Kini, pengembang tidak hanya fokus pada tampilan yang responsif, tetapi juga kecepatan muat halaman, aksesibilitas, dan pengalaman pengguna yang terasa seperti aplikasi native.\n\nPenggunaan arsitektur modern, desain minimalis yang adaptif terhadap mode gelap, serta optimasi aset menjadi standar utama dalam membangun website yang disukai pengunjung. Selain itu, alat bantu berbasis AI semakin mempermudah alur kerja kreatif tanpa menghilangkan sentuhan personal dari seorang kreator.",
+                category: "Teknologi",
+                author: "Raka Pratama",
+                date: "20 Des 2026",
+                readTime: "4 mnt baca",
+                image: "https://placehold.co/800x480/4f46e5/ffffff?text=Teknologi+Web"
+            },
+            {
+                id: 2,
+                title: "Prinsip Desain Minimalis agar Pembaca Betah Berlama-lama",
+                excerpt: "Ruang kosong bukan berarti tidak ada isinya. Pelajari bagaimana tipografi dan hierarki visual meningkatkan kenyamanan membaca.",
+                content: "Dalam dunia desain antarmuka, kesederhanaan sering kali menjadi kunci keanggunan. Ketika pembaca mengunjungi sebuah blog, tujuan utama mereka adalah menikmati konten tanpa gangguan visual yang berlebihan.\n\nPemilihan jenis huruf yang mudah dibaca seperti Inter, ukuran teks yang proporsional, serta kontras warna yang lembut antara teks dan latar belakang akan membuat mata tidak cepat lelah. Gunakan elemen dekoratif secukupnya dan biarkan tulisan Anda menjadi bintang utama.",
+                category: "Desain",
+                author: "Nadia Kusuma",
+                date: "18 Des 2026",
+                readTime: "3 mnt baca",
+                image: "https://placehold.co/800x480/0ea5e9/ffffff?text=Desain+Minimalis"
+            },
+            {
+                id: 3,
+                title: "Menjaga Fokus dan Produktivitas saat Bekerja dari Rumah",
+                excerpt: "Tips praktis mengatur ruang kerja, manajemen waktu, dan menjaga keseimbangan antara pekerjaan serta waktu istirahat.",
+                content: "Bekerja dari jarak jauh menawarkan fleksibilitas luar biasa, namun juga menghadirkan tantangan tersendiri dalam menjaga fokus. Tanpa batas waktu yang jelas antara kantor dan rumah, seseorang sangat mudah merasa kelelahan.\n\nCobalah menerapkan teknik Pomodoro untuk membagi waktu kerja dalam blok-blok fokus 25 menit yang diselingi istirahat singkat. Selain itu, buatlah daftar prioritas harian yang realistis—cukup 3 tugas utama per hari agar pencapaian terasa nyata dan memuaskan.",
+                category: "Produktivitas",
+                author: "Budi Santoso",
+                date: "15 Des 2026",
+                readTime: "5 mnt baca",
+                image: "https://placehold.co/800x480/10b981/ffffff?text=Produktivitas"
+            },
+            {
+                id: 4,
+                title: "Menikmati Ketenangan Pagi di Sudut Jawa Barat",
+                excerpt: "Catatan perjalanan singkat menyusuri jalanan asri, udara sejuk, dan kehangatan masyarakat lokal di pagi hari.",
+                content: "Tidak ada yang lebih menenangkan selain memulai pagi di kota kecil yang jauh dari hiruk-pikuk kemacetan. Aroma kopi hangat yang berpadu dengan udara segar pedesaan menciptakan suasana yang sempurna untuk merenung dan mencari inspirasi baru.\n\nSetiap sudut kota menyimpan ceritanya sendiri—mulai dari pasar tradisional yang mulai ramai hingga sapaan ramah dari penduduk sekitar. Perjalanan sederhana seperti ini mengingatkan kita untuk sesekali melambat dan menikmati momen saat ini.",
+                category: "Perjalanan",
+                author: "Siti Rahma",
+                date: "12 Des 2026",
+                readTime: "4 mnt baca",
+                image: "https://placehold.co/800x480/f59e0b/ffffff?text=Perjalanan"
+            }
+        ];
+
+        const categories = ["Semua", "Teknologi", "Desain", "Produktivitas", "Perjalanan"];
+        let activeCategory = "Semua";
+        let posts = JSON.parse(localStorage.getItem('nusantaraLogPosts')) || initialPosts;
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderPosts(posts);
+            lucide.createIcons();
+        });
+
+        // Toggle Dark Mode
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Render Tombol Kategori
+        function renderCategories() {
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = cat === activeCategory;
+                return `
+                    <button 
+                        onclick="setCategory('${cat}')"
+                        class="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${
+                            isActive 
+                            ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30' 
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderCategories();
+            filterPosts();
+        }
+
+        // Filter Artikel berdasarkan pencarian & kategori
+        function filterPosts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = posts.filter(post => {
+                const matchesCategory = activeCategory === "Semua" || post.category === activeCategory;
+                const matchesSearch = post.title.toLowerCase().includes(query) || 
+                                      post.excerpt.toLowerCase().includes(query) ||
+                                      post.author.toLowerCase().includes(query);
+                return matchesCategory && matchesSearch;
+            });
+            renderPosts(filtered);
+        }
+
+        // Render Kartu Artikel
+        function renderPosts(list) {
+            const grid = document.getElementById('postsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = list.map(post => `
+                <article 
+                    onclick="openReadModal(${post.id})"
+                    class="group cursor-pointer flex flex-col bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300"
+                >
+                    <div class="relative overflow-hidden aspect-[16/10] bg-slate-100 dark:bg-slate-800">
+                        <img 
+                            src="${post.image}" 
+                            alt="${post.title}"
+                            onerror="this.src='https://placehold.co/800x480/64748b/ffffff?text=Artikel'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 dark:bg-slate-900/90 text-indigo-600 dark:text-indigo-400 backdrop-blur-sm shadow-sm">
+                            ${post.category}
+                        </span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-1">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
+                            <span>${post.date}</span>
+                            <span>•</span>
+                            <span>${post.readTime}</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2.5 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2">
+                            ${post.title}
+                        </h2>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6 line-clamp-3 flex-1">
+                            ${post.excerpt}
+                        </p>
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+                                    ${post.author.charAt(0).toUpperCase()}
+                                </div>
+                                <span class="text-xs font-medium text-slate-700 dark:text-slate-300">${post.author}</span>
+                            </div>
+                            <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                Baca <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Modal Baca Artikel
+        function openReadModal(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+
+            const paragraphs = post.content.split('\n\n').map(p => 
+                `<p class="mb-4 text-slate-700 dark:text-slate-300 leading-relaxed text-base sm:text-lg">${p}</p>`
+            ).join('');
+
+            document.getElementById('readModalContent').innerHTML = `
+                <img src="${post.image}" alt="${post.title}" class="w-full aspect-[16/9] object-cover">
+                <div class="p-6 sm:p-10">
+                    <div class="flex flex-wrap items-center gap-3 mb-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                            ${post.category}
+                        </span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">${post.date} • ${post.readTime}</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mb-6">
+                        ${post.title}
+                    </h2>
+                    <div class="flex items-center gap-3 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+                        <div class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold">
+                            ${post.author.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900 dark:text-white">${post.author}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Penulis NusantaraLog</p>
+                        </div>
+                    </div>
+                    <div>${paragraphs}</div>
+                </div>
+            `;
+
+            const modal = document.getElementById('readModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeReadModal() {
+            const modal = document.getElementById('readModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Modal Tulis Artikel
+        function openCreateModal() {
+            const modal = document.getElementById('createModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCreateModal() {
+            const modal = document.getElementById('createModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            document.getElementById('createForm').reset();
+        }
+
+        function handleCreatePost(e) {
+            e.preventDefault();
+            const title = document.getElementById('newTitle').value.trim();
+            const category = document.getElementById('newCategory').value;
+            const author = document.getElementById('newAuthor').value.trim();
+            const content = document.getElementById('newContent').value.trim();
+
+            const colors = {
+                Teknologi: '4f46e5',
+                Desain: '0ea5e9',
+                Produktivitas: '10b981',
+                Perjalanan: 'f59e0b'
+            };
+
+            const newPost = {
+                id: Date.now(),
+                title,
+                excerpt: content.length > 130 ? content.substring(0, 130) + '...' : content,
+                content,
+                category,
+                author,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                readTime: Math.max(1, Math.ceil(content.split(' ').length / 150)) + ' mnt baca',
+                image: `https://placehold.co/800x480/${colors[category] || '6366f1'}/ffffff?text=${encodeURIComponent(category)}`
+            };
+
+            posts.unshift(newPost);
+            localStorage.setItem('nusantaraLogPosts', JSON.stringify(posts));
+            closeCreateModal();
+            setCategory('Semua');
+            showToast('Artikel berhasil diterbitkan!');
+        }
+
+        // Notifikasi Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
